@@ -7,6 +7,8 @@ public class FileDataReader implements DataReader {
     public Student[] read(int length) {
         Student[] students = new Student[length];
 
+        System.out.println("FileDataReader");
+
         return students;
 
     }
