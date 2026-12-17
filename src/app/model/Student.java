@@ -1,10 +1,15 @@
 package app.model;
 
+import app.validation.StudentValidator;
+
+import java.util.Objects;
+
 public class Student {
 
     private final int groupNumber;
     private final double averageGrade;
-    private final int recordBook;
+    private final String recordBook;
+
 
     private Student(Builder builder) {
         groupNumber = builder.groupNumber;
@@ -24,15 +29,34 @@ public class Student {
         return averageGrade;
     }
 
-    public int getRecordBook() {
+    public String getRecordBook() {
         return recordBook;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Student s)) return false;
+        return groupNumber == s.groupNumber
+                && Double.compare(averageGrade, s.averageGrade) == 0
+                && recordBook.equals(s.recordBook);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(groupNumber, averageGrade, recordBook);
+    }
+
+    @Override
+    public String toString() {
+        return groupNumber + ";" + averageGrade + ";" + recordBook;
     }
 
     public static class Builder{
 
         private int groupNumber;
         private double averageGrade;
-        private int recordBook;
+        private String recordBook;
 
         public Builder groupNumber(int value) {
             groupNumber = value;
@@ -44,13 +68,13 @@ public class Student {
             return this;
         }
 
-        public Builder recordBook(int value) {
+        public Builder recordBook(String value) {
             recordBook = value;
             return this;
         }
 
         public Student build() {
-
+            StudentValidator.validate(groupNumber,averageGrade,recordBook);
             return new Student(this);
         }
     }
