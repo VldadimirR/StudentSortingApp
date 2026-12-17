@@ -1,5 +1,6 @@
 package app.ui;
 
+import app.comparator.StudentComparator;
 import app.inputData.ConsoleDataReader;
 import app.inputData.DataReader;
 import app.inputData.FileDataReader;
@@ -48,27 +49,15 @@ public class ConsoleUi {
 //        System.out.println("ЗДЕСЬ СТРАТЕГИЯ");
 //        Strategy<Student> strategy = choiceStrategy();
 //        if (strategy == null) return;
-    }
 
-    private int readInt(String message) {
-        int result = 0;
-
-        System.out.println(message);
-
-        while (true) {
-            String line = scanner.nextLine().trim();
-            try {
-                return Integer.parseInt(line);
-            } catch (NumberFormatException e) {
-                System.out.println("Неверный ввод: введите целое число");
-            }
-        }
+//        strategy.sort(students, comparator);
+        printArray(students);
     }
 
     private Student[] readData() {
 
         System.out.println("\n--- Источник данных ---");
-        System.out.println("1. Из файла");
+        System.out.println("1. Из файла (src/resources/students.txt)");
         System.out.println("2. Случайные данные");
         System.out.println("3. Ввести вручную");
         System.out.println("0. Назад");
@@ -81,7 +70,10 @@ public class ConsoleUi {
             case 0 -> {
                 return null;
             }
-            case 1 -> data = new FileDataReader();
+            case 1 -> {
+                String path = readString("Введите путь к файлу: ");
+                data = new FileDataReader(path);
+            }
             case 2 -> data = new RandomDataGenerator();
             case 3 -> data = new ConsoleDataReader();
             default -> {
@@ -119,13 +111,13 @@ public class ConsoleUi {
                     return null;
                 }
                 case 1 -> {
-                    comparator = Comparator.comparing(Student::getGroupNumber); //заглушка
+                    comparator = StudentComparator.byGroupNumber(); //заглушка
                 }
                 case 2 -> {
-                    comparator = Comparator.comparing(Student::getAverageGrade); //заглушка
+                    comparator = StudentComparator.byAverageGrade(); //заглушка
                 }
                 case 3 -> {
-                    comparator = Comparator.comparing(Student::getRecordBook); //заглушка
+                    comparator = StudentComparator.byRecordBookNumber(); //заглушка
                 }
                 default -> {
                     System.out.println("Некорректный ввод. Попробуйте снова");
@@ -140,9 +132,8 @@ public class ConsoleUi {
             if (direction == 2) {
                 comparator = comparator.reversed();
                 break;
-            } else if (direction != 1) {
-                System.out.println("Некорректный ввод. Попробуйте снова");
-            }
+            } else if (direction == 1) break;
+            else System.out.println("Некорректный ввод. Попробуйте снова");
         }
 
         return comparator;
@@ -168,4 +159,35 @@ public class ConsoleUi {
 //            }
 //        }
 //    }
+
+    private int readInt(String message) {
+        int result = 0;
+
+        System.out.println(message);
+
+        while (true) {
+            String line = scanner.nextLine().trim();
+            try {
+                return Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Неверный ввод: введите целое число");
+            }
+        }
+    }
+
+    private String readString(String message) {
+        System.out.println(message);
+        return scanner.nextLine().trim();
+    }
+
+    private void printArray(Student[] students) {
+        System.out.println("### Сортированный список студентов ###");
+        if (students.length == 0) {
+            System.out.println("Список пуст");
+            return;
+        }
+        for (Student student : students) {
+            System.out.println(student);
+        }
+    }
 }
