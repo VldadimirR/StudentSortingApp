@@ -34,9 +34,6 @@ public class ConsoleUi {
         System.out.println("\n*** Приложение для сортировки списка студентов ***");
         System.out.println("\n=== Главное меню ===\n");
         System.out.println("1. Выполнить сортировку");
-        /*System.out.println("2. Указать длину массива");
-        System.out.println("3. Выбрать тип сортировки");
-        System.out.println("4. Выбрать способ сортировки");*/
         System.out.println("0. Выход");
     }
 
@@ -48,7 +45,9 @@ public class ConsoleUi {
         Comparator<Student> comparator = choiceSortingMethod();
         if (comparator == null) return;
 
-        System.out.println("ЗДЕСЬ СТРАТЕГИЯ");
+//        System.out.println("ЗДЕСЬ СТРАТЕГИЯ");
+//        Strategy<Student> strategy = choiceStrategy();
+//        if (strategy == null) return;
     }
 
     private int readInt(String message) {
@@ -148,4 +147,25 @@ public class ConsoleUi {
 
         return comparator;
     }
+
+//    private Strategy<Student> choiceStrategy() {
+//        System.out.println("\n--- Стратегия сортировки ---");
+//        System.out.println("1. стратегия1");
+//        System.out.println("2. стратегия2");
+//        System.out.println("0. Назад");
+//
+//        while (true) {
+//            int inputUser = readInt("Выберите стратегию сортировки: ");
+//
+//            return switch (inputUser) {
+//                case 0 -> null;
+//                case 1 -> new SortStrategy1<>();
+//                case 1 -> new SortStrategy2<>();
+//                default -> {
+//                    System.out.println("Некорректный ввод. Попробуйте снова");
+//                    continue;
+//                }
+//            }
+//        }
+//    }
 }
