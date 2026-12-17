@@ -6,6 +6,7 @@ import app.inputData.FileDataReader;
 import app.inputData.RandomDataGenerator;
 import app.model.Student;
 
+import java.util.Comparator;
 import java.util.Scanner;
 
 public class ConsoleUi {
@@ -42,12 +43,12 @@ public class ConsoleUi {
     private void sorting() {
 
         Student[] students = readData();
-        if (students == null) {
-            return;
-        }
+        if (students == null) return;
 
-        System.out.println("ЗАГЛУШКА: выбор компакратора");
-        System.out.println("ЗАГЛУШКА: выбор стратегии");
+        Comparator<Student> comparator = choiceSortingMethod();
+        if (comparator == null) return;
+
+        System.out.println("ЗДЕСЬ СТРАТЕГИЯ");
     }
 
     private int readInt(String message) {
@@ -99,5 +100,52 @@ public class ConsoleUi {
         }
 
         return data.read(length);
+    }
+
+    private Comparator<Student> choiceSortingMethod() {
+        Comparator<Student> comparator;
+
+        System.out.println("\n--- Способ сортировки ---");
+        System.out.println("1. По номеру группы");
+        System.out.println("2. По среднему баллу");
+        System.out.println("3. По номеру зачетной книжки");
+        System.out.println("0. Назад");
+
+        while (true) {
+
+            int userInput = readInt("Выберите поле сортировки: ");
+
+            switch (userInput) {
+                case 0 -> {
+                    return null;
+                }
+                case 1 -> {
+                    comparator = Comparator.comparing(Student::getGroupNumber); //заглушка
+                }
+                case 2 -> {
+                    comparator = Comparator.comparing(Student::getAverageGrade); //заглушка
+                }
+                case 3 -> {
+                    comparator = Comparator.comparing(Student::getRecordBook); //заглушка
+                }
+                default -> {
+                    System.out.println("Некорректный ввод. Попробуйте снова");
+                    continue;
+                }
+            }
+            break;
+        }
+
+        while (true) {
+            int direction = readInt("Выберите направление сортировки (1 - по возрастанию, 2 - по убыванию): ");
+            if (direction == 2) {
+                comparator = comparator.reversed();
+                break;
+            } else if (direction != 1) {
+                System.out.println("Некорректный ввод. Попробуйте снова");
+            }
+        }
+
+        return comparator;
     }
 }
