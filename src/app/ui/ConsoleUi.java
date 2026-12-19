@@ -7,6 +7,7 @@ import app.inputData.FileDataReader;
 import app.inputData.RandomDataGenerator;
 import app.model.Student;
 
+import java.io.File;
 import java.util.Comparator;
 import java.util.Scanner;
 
@@ -26,7 +27,7 @@ public class ConsoleUi {
                     return;
                 }
                 case 1 -> sorting();
-                default -> System.out.println("Нет такого варианта, попробуйте снова");
+                default -> System.out.print("Нет такого варианта, попробуйте снова: ");
             }
         }
     }
@@ -71,13 +72,29 @@ public class ConsoleUi {
                 return null;
             }
             case 1 -> {
-                String path = readString("Введите путь к файлу: ");
-                data = new FileDataReader(path);
+                String path;
+                while (true) {
+                    path = readString("Введите путь к файлу (0 - назад): ");
+                    if (path.isEmpty()) {
+                        System.out.println("Путь к файлу не может быть пустым, попробуйте снова");
+                        continue;
+                    } else if (path.equals("0")) return null;
+
+                    File file = new File(path);
+
+                    if(!file.exists() || !file.isFile() || !file.canRead()) {
+                        System.out.println("Файл не найден или недоступен: " + path);
+                        continue;
+                    }
+
+                    data = new FileDataReader(path);
+                    break;
+                }
             }
             case 2 -> data = new RandomDataGenerator();
-            case 3 -> data = new ConsoleDataReader();
+            case 3 -> data = new ConsoleDataReader(scanner);
             default -> {
-                System.out.println("Некорректный ввод. Попробуйте снова");
+                System.out.print("Некорректный ввод, попробуйте снова: ");
                 return null;
             }
         }
@@ -87,6 +104,8 @@ public class ConsoleUi {
             length = readInt("Укажите длину массива: ");
             if (length <= 0) {
                 System.out.println("Длина массива должна быть положительной");
+            } else if (length > 9999) {
+                System.out.println("Длина массива не может быть больше 9999");
             } else break;
         }
 
@@ -120,7 +139,7 @@ public class ConsoleUi {
                     comparator = StudentComparator.byRecordBookNumber(); //заглушка
                 }
                 default -> {
-                    System.out.println("Некорректный ввод. Попробуйте снова");
+                    System.out.println("Некорректный ввод, попробуйте снова");
                     continue;
                 }
             }
@@ -133,7 +152,7 @@ public class ConsoleUi {
                 comparator = comparator.reversed();
                 break;
             } else if (direction == 1) break;
-            else System.out.println("Некорректный ввод. Попробуйте снова");
+            else System.out.println("Некорректный ввод, попробуйте снова");
         }
 
         return comparator;
@@ -163,20 +182,20 @@ public class ConsoleUi {
     private int readInt(String message) {
         int result = 0;
 
-        System.out.println(message);
+        System.out.print(message);
 
         while (true) {
             String line = scanner.nextLine().trim();
             try {
                 return Integer.parseInt(line);
             } catch (NumberFormatException e) {
-                System.out.println("Неверный ввод: введите целое число");
+                System.out.print("Неверный ввод, введите целое число: ");
             }
         }
     }
 
     private String readString(String message) {
-        System.out.println(message);
+        System.out.print(message);
         return scanner.nextLine().trim();
     }
 
