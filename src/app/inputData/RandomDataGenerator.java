@@ -24,13 +24,14 @@ public class RandomDataGenerator implements DataReader {
             double averageGrade = Math.round((MIN_AVERAGEGRADE + (MAX_AVERAGEGRADE - MIN_AVERAGEGRADE) * random.nextDouble()) * 100.0) /100.0;
             String recordBook = generateRecordBook();
 
-            StudentValidator.validate(groupNumber, averageGrade, recordBook);
-
-            students[i] = new Student.Builder()
+            Student student = new Student.Builder()
                     .groupNumber(groupNumber)
                     .averageGrade(averageGrade)
                     .recordBook(recordBook)
                     .build();
+
+            StudentValidator.validate(student);
+            students[i] = student;
         }
         return students;
     }

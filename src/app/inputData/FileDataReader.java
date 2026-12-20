@@ -35,7 +35,7 @@ public class FileDataReader implements DataReader {
 
                 try {
                     Student student = parseline(line);
-                    //StudentValidator.validate(student);
+                    StudentValidator.validate(student);
                     students.add(student);
                 } catch (IllegalArgumentException e) {
                     System.out.println("Строка " + lineNumber + " пропущена: " + e.getMessage());
