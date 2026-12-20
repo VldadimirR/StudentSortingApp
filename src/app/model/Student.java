@@ -1,7 +1,5 @@
 package app.model;
 
-import app.validation.StudentValidator;
-
 import java.util.Objects;
 
 public class Student {
@@ -75,7 +73,6 @@ public class Student {
         }
 
         public Student build() {
-            StudentValidator.validate(groupNumber,averageGrade,recordBook);
             return new Student(this);
         }
     }

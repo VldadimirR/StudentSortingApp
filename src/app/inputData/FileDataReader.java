@@ -3,9 +3,7 @@ package app.inputData;
 import app.model.Student;
 import app.validation.StudentValidator;
 
-import javax.swing.*;
 import java.io.BufferedReader;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
