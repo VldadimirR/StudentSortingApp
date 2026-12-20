@@ -6,6 +6,11 @@ import app.inputData.DataReader;
 import app.inputData.FileDataReader;
 import app.inputData.RandomDataGenerator;
 import app.model.Student;
+import app.strategy.SortStrategy;
+import app.strategy.BubbleSortStrategy;
+import app.strategy.InsertionSortStrategy;
+import app.strategy.SelectionSortStrategy;
+import app.strategy.QuickSortStrategy;
 
 import java.io.File;
 import java.util.Comparator;
@@ -40,19 +45,46 @@ public class ConsoleUi {
     }
 
     private void sorting() {
-
         Student[] students = readData();
-        if (students == null) return;
+        if (students == null) {
+            return;
+        }
 
-        Comparator<Student> comparator = choiceSortingMethod();
-        if (comparator == null) return;
+        while (true) {
+            Comparator<Student> comparator = choiceSortingMethod();
+            if (comparator == null) return;
 
-//        System.out.println("ЗДЕСЬ СТРАТЕГИЯ");
-//        Strategy<Student> strategy = choiceStrategy();
-//        if (strategy == null) return;
+            SortStrategy strategy = choiceStrategy();
+            if (strategy == null) return;
 
-//        strategy.sort(students, comparator);
-        printArray(students);
+            long startTime = System.nanoTime();
+            strategy.sort(students, comparator);
+            long endTime = System.nanoTime();
+            long durationNanos = endTime - startTime;
+
+            printArray(students);
+            printExecutionTime(durationNanos);
+
+            if (!askContinueSorting()) return;
+        }
+    }
+
+    private boolean askContinueSorting() {
+        System.out.println("\nХотите выполнить ещё одну сортировку этого же массива?");
+        System.out.println("1. Да");
+        System.out.println("0. Нет, вернуться в главное меню");
+
+        while (true) {
+            int input = readInt("Ваш выбор: ");
+            if (input == 1) return true;
+            if (input == 0) return false;
+            System.out.println("Некорректный ввод. Попробуйте снова");
+        }
+    }
+
+    private void printExecutionTime(long nanos) {
+        System.out.println("\n--- Время выполнения сортировки ---");
+        System.out.printf("Время: %.6f мс%n", nanos / 1000000.0);
     }
 
     private Student[] readData() {
@@ -114,29 +146,34 @@ public class ConsoleUi {
 
     private Comparator<Student> choiceSortingMethod() {
         Comparator<Student> comparator;
-
         System.out.println("\n--- Способ сортировки ---");
         System.out.println("1. По номеру группы");
         System.out.println("2. По среднему баллу");
         System.out.println("3. По номеру зачетной книжки");
+        System.out.println("4. Сортировка по всем полям");
         System.out.println("0. Назад");
 
         while (true) {
-
             int userInput = readInt("Выберите поле сортировки: ");
-
             switch (userInput) {
                 case 0 -> {
                     return null;
                 }
                 case 1 -> {
-                    comparator = StudentComparator.byGroupNumber(); //заглушка
+                    System.out.println("Сортировка по номеру группы");
+                    comparator = StudentComparator.byGroupNumber();
                 }
                 case 2 -> {
-                    comparator = StudentComparator.byAverageGrade(); //заглушка
+                    System.out.println("Сортировка по среднему баллу");
+                    comparator = StudentComparator.byAverageGrade();
                 }
                 case 3 -> {
-                    comparator = StudentComparator.byRecordBookNumber(); //заглушка
+                    System.out.println("Сортировка по номеру зачётной книжки");
+                    comparator = StudentComparator.byRecordBookNumber();
+                }
+                case 4 -> {
+                    System.out.println("Сортировка по всем полям");
+                    comparator = StudentComparator.naturalOrder();
                 }
                 default -> {
                     System.out.println("Некорректный ввод, попробуйте снова");
@@ -158,26 +195,29 @@ public class ConsoleUi {
         return comparator;
     }
 
-//    private Strategy<Student> choiceStrategy() {
-//        System.out.println("\n--- Стратегия сортировки ---");
-//        System.out.println("1. стратегия1");
-//        System.out.println("2. стратегия2");
-//        System.out.println("0. Назад");
-//
-//        while (true) {
-//            int inputUser = readInt("Выберите стратегию сортировки: ");
-//
-//            return switch (inputUser) {
-//                case 0 -> null;
-//                case 1 -> new SortStrategy1<>();
-//                case 1 -> new SortStrategy2<>();
-//                default -> {
-//                    System.out.println("Некорректный ввод. Попробуйте снова");
-//                    continue;
-//                }
-//            }
-//        }
-//    }
+    private SortStrategy choiceStrategy() {
+        System.out.println("\n--- Стратегия сортировки ---");
+        System.out.println("1. Пузырьковая сортировка");
+        System.out.println("2. Сортировка вставками");
+        System.out.println("3. Сортировка выбором");
+        System.out.println("4. Быстрая сортировка (QuickSort)");
+        System.out.println("0. Назад");
+
+        while (true) {
+            int inputUser = readInt("Выберите стратегию сортировки: ");
+            return switch (inputUser) {
+                case 0 -> null;
+                case 1 -> new BubbleSortStrategy();
+                case 2 -> new InsertionSortStrategy();
+                case 3 -> new SelectionSortStrategy();
+                case 4 -> new QuickSortStrategy();
+                default -> {
+                    System.out.println("Некорректный ввод. Попробуйте снова");
+                    yield null;
+                }
+            };
+        }
+    }
 
     private int readInt(String message) {
         int result = 0;
@@ -200,11 +240,12 @@ public class ConsoleUi {
     }
 
     private void printArray(Student[] students) {
-        System.out.println("### Сортированный список студентов ###");
+        System.out.println("\n--- Сортированный список студентов ---");
         if (students.length == 0) {
             System.out.println("Список пуст");
             return;
         }
+
         for (Student student : students) {
             System.out.println(student);
         }

@@ -21,9 +21,9 @@ public final class StudentComparator {
         return Comparator.comparing(Student::getRecordBook);
     }
 
-    public static Comparator<Student> naturalOrder(){
+    public static Comparator<Student> naturalOrder() {
         return byGroupNumber()
-                .thenComparing(byAverageGrade())
-                .thenComparing(byRecordBookNumber());
+            .thenComparing(byAverageGrade())
+            .thenComparing(byRecordBookNumber());
     }
 }
