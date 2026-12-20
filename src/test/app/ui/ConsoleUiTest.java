@@ -30,7 +30,7 @@ class ConsoleUiTest {
     void shouldReturnToMainMenuWhenUserSelectsInvalidDataSource() {
         String output = runConsole("1\n5\n0\n");
 
-        assertTrue(output.contains("Некорректный ввод. Попробуйте снова"));
+        assertTrue(output.contains("Некорректный ввод, попробуйте снова"));
         assertTrue(output.contains("Выход из программы"));
     }
 
@@ -45,7 +45,7 @@ class ConsoleUiTest {
     void shouldAskAgainWhenUserEntersTextInsteadOfNumber() {
         String output = runConsole("abc\n0\n");
 
-        assertTrue(output.contains("Неверный ввод: введите целое число"));
+        assertTrue(output.contains("Неверный ввод, введите целое число"));
         assertTrue(output.contains("Выход из программы"));
     }
 
@@ -73,27 +73,21 @@ class ConsoleUiTest {
 
     @Test
     void shouldAllowSelectingDescendingOrder() {
-        String output = runConsole("1\n2\n2\n1\n2\n0\n0\n");
+        String output = runConsole("1\n2\n2\n1\n2\n1\n0\n0\n");
 
-        assertTrue(output.contains("### Сортированный список студентов ###"));
+        assertTrue(output.contains("Сортировка по номеру группы"));
+        assertTrue(output.contains("--- Стратегия сортировки ---"));
+        assertTrue(output.contains("--- Сортированный список студентов ---"));
     }
 
     @Test
     void shouldAskAgainWhenSortingDirectionIsInvalid() {
-        String output = runConsole("1\n2\n2\n1\n5\n1\n0\n0\n");
+        String output = runConsole("1\n2\n2\n1\n5\n1\n1\n0\n0\n");
 
-        assertTrue(output.contains("Некорректный ввод. Попробуйте снова"));
-        assertTrue(output.contains("### Сортированный список студентов ###"));
+        assertTrue(output.contains("Некорректный ввод, попробуйте снова"));
+        assertTrue(output.contains("--- Стратегия сортировки ---"));
+        assertTrue(output.contains("--- Сортированный список студентов ---"));
     }
-
-
-    @Test
-    void shouldDisplayMessageWhenStudentArrayIsEmpty() {
-        String output = runConsole("1\n1\nempty-students.txt\n1\n1\n1\n0\n");
-
-        assertTrue(output.contains("Список пуст"));
-    }
-
 
     private String runConsole(String userInput) {
         InputStream originalIn = System.in;

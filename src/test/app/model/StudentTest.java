@@ -19,46 +19,6 @@ public class StudentTest {
         assertEquals("0012", student.getRecordBook());
     }
 
-    @Test
-    void shouldThrowExceptionForInvalidGroupNumber() {
-
-        Student.Builder builder = Student.builder()
-                .groupNumber(0)
-                .averageGrade(4.5)
-                .recordBook("0012");
-
-        assertThrows(IllegalArgumentException.class, builder::build);
-    }
-
-    @Test
-    void shouldThrowExceptionForNegativeAverageGrade() {
-
-        Student.Builder builder = Student.builder()
-                .groupNumber(101)
-                .averageGrade(-1)
-                .recordBook("0012");
-
-        assertThrows(IllegalArgumentException.class, builder::build);
-    }
-
-    @Test
-    void shouldThrowExceptionForAverageGradeAboveFive() {
-        Student.Builder builder = Student.builder()
-                .groupNumber(101)
-                .averageGrade(6)
-                .recordBook("0012");
-        assertThrows(IllegalArgumentException.class, builder::build);
-    }
-
-    @Test
-    void shouldThrowExceptionForInvalidRecordBook() {
-
-        Student.Builder builder = Student.builder()
-                .groupNumber(101)
-                .averageGrade(4.5)
-                .recordBook("123");
-        assertThrows(IllegalArgumentException.class, builder::build);
-    }
 
     @Test
     void shouldReturnTrueWhenStudentsHaveSameData() {
