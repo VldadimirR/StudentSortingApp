@@ -11,6 +11,7 @@ import app.strategy.BubbleSortStrategy;
 import app.strategy.InsertionSortStrategy;
 import app.strategy.SelectionSortStrategy;
 import app.strategy.QuickSortStrategy;
+import app.strategy.EvenOnlySortStrategy;
 
 import java.io.File;
 import java.util.Comparator;
@@ -201,6 +202,10 @@ public class ConsoleUi {
         System.out.println("2. Сортировка вставками");
         System.out.println("3. Сортировка выбором");
         System.out.println("4. Быстрая сортировка (QuickSort)");
+        System.out.println("5. Пузырьковая (только чётные)");
+        System.out.println("6. Вставками (только чётные)");
+        System.out.println("7. Выбором (только чётные)");
+        System.out.println("8. QuickSort (только чётные)");
         System.out.println("0. Назад");
 
         while (true) {
@@ -211,6 +216,10 @@ public class ConsoleUi {
                 case 2 -> new InsertionSortStrategy();
                 case 3 -> new SelectionSortStrategy();
                 case 4 -> new QuickSortStrategy();
+                case 5 -> new EvenOnlySortStrategy(new BubbleSortStrategy(), Student::getGroupNumber);
+                case 6 -> new EvenOnlySortStrategy(new InsertionSortStrategy(), Student::getGroupNumber);
+                case 7 -> new EvenOnlySortStrategy(new SelectionSortStrategy(), Student::getGroupNumber);
+                case 8 -> new EvenOnlySortStrategy(new QuickSortStrategy(), Student::getGroupNumber);
                 default -> {
                     System.out.println("Некорректный ввод. Попробуйте снова");
                     yield null;
