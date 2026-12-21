@@ -62,7 +62,13 @@ public class StudentTest {
                 .recordBook("0012")
                 .build();
 
-        assertEquals(student, student);
+        Student anotherStudent = Student.builder()
+                .groupNumber(101)
+                .averageGrade(4.5)
+                .recordBook("0012")
+                .build();
+
+        assertEquals(student, anotherStudent);
     }
 
     @Test

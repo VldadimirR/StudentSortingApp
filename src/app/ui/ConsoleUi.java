@@ -15,9 +15,15 @@ import app.strategy.EvenOnlySortStrategy;
 
 import java.io.File;
 import java.util.Comparator;
+import java.util.Optional;
 import java.util.Scanner;
 
 public class ConsoleUi {
+
+    private static final String INVALID_INPUT_MESSAGE =
+            "Некорректный ввод, попробуйте снова";
+
+    private static final String BACK_OPTION = "0. Назад";
 
     Scanner scanner = new Scanner(System.in);
 
@@ -46,27 +52,74 @@ public class ConsoleUi {
     }
 
     private void sorting() {
-        Student[] students = readData();
-        if (students == null) {
-            return;
+        while (true) {
+            Optional<Student[]> result = readData();
+
+            if (result.isEmpty()) {
+                return;
+            }
+
+            Student[] students = result.get();
+
+            while (true) {
+                SortStrategy strategy = choiceStrategy();
+
+                if (strategy == null) {
+                    break;
+                }
+
+                if (!sortStudents(students, strategy)) {
+                    return;
+                }
+            }
+        }
+    }
+
+    private boolean sortStudents(Student[] students, SortStrategy strategy) {
+        Comparator<Student> comparator = choiceComparator(strategy);
+
+        if (comparator == null) {
+            return true;
         }
 
+        long startTime = System.nanoTime();
+
+        strategy.sort(students, comparator);
+
+        long endTime = System.nanoTime();
+
+        printArray(students);
+        printExecutionTime(endTime - startTime);
+
+        return askContinueSorting();
+    }
+
+    private Comparator<Student> choiceComparator(SortStrategy strategy) {
+        if (strategy instanceof EvenOnlySortStrategy) {
+            return choiceEvenSortingMethod();
+        }
+
+        return choiceSortingMethod();
+    }
+
+    private Comparator<Student> choiceEvenSortingMethod() {
+        System.out.println("\n--- Способ сортировки ---");
+        System.out.println("1. По номеру группы");
+        System.out.println(BACK_OPTION);
+
         while (true) {
-            Comparator<Student> comparator = choiceSortingMethod();
-            if (comparator == null) return;
+            int userInput = readInt("Выберите поле сортировки: ");
 
-            SortStrategy strategy = choiceStrategy();
-            if (strategy == null) return;
+            if (userInput == 0) {
+                return null;
+            }
 
-            long startTime = System.nanoTime();
-            strategy.sort(students, comparator);
-            long endTime = System.nanoTime();
-            long durationNanos = endTime - startTime;
+            if (userInput == 1) {
+                System.out.println("Сортировка по номеру группы");
+                return StudentComparator.byGroupNumber();
+            }
 
-            printArray(students);
-            printExecutionTime(durationNanos);
-
-            if (!askContinueSorting()) return;
+            System.out.println(INVALID_INPUT_MESSAGE);
         }
     }
 
@@ -79,7 +132,7 @@ public class ConsoleUi {
             int input = readInt("Ваш выбор: ");
             if (input == 1) return true;
             if (input == 0) return false;
-            System.out.println("Некорректный ввод. Попробуйте снова");
+            System.out.println(INVALID_INPUT_MESSAGE);
         }
     }
 
@@ -88,112 +141,126 @@ public class ConsoleUi {
         System.out.printf("Время: %.6f мс%n", nanos / 1000000.0);
     }
 
-    private Student[] readData() {
-
+    private Optional<Student[]> readData() {
         System.out.println("\n--- Источник данных ---");
         System.out.println("1. Из файла (src/resources/students.txt)");
         System.out.println("2. Случайные данные");
         System.out.println("3. Ввести вручную");
-        System.out.println("0. Назад");
+        System.out.println(BACK_OPTION);
 
-        int userInput = readInt("Выберите источник данных: ");
+        DataReader data = chooseDataReader(readInt("Выберите источник данных: "));
 
-        DataReader data;
-
-        switch (userInput) {
-            case 0 -> {
-                return null;
-            }
-            case 1 -> {
-                String path;
-                while (true) {
-                    path = readString("Введите путь к файлу (0 - назад): ");
-                    if (path.isEmpty()) {
-                        System.out.println("Путь к файлу не может быть пустым, попробуйте снова");
-                        continue;
-                    } else if (path.equals("0")) return null;
-
-                    File file = new File(path);
-
-                    if(!file.exists() || !file.isFile() || !file.canRead()) {
-                        System.out.println("Файл не найден или недоступен: " + path);
-                        continue;
-                    }
-
-                    data = new FileDataReader(path);
-                    break;
-                }
-            }
-            case 2 -> data = new RandomDataGenerator();
-            case 3 -> data = new ConsoleDataReader(scanner);
-            default -> {
-                System.out.print("Некорректный ввод, попробуйте снова: ");
-                return null;
-            }
+        if (data == null) {
+            return Optional.empty();
         }
 
-        int length = 0;
+        return Optional.of(data.read(readArrayLength()));
+
+    }
+
+    private DataReader chooseDataReader(int userInput) {
+        return switch (userInput) {
+            case 0 -> null;
+            case 1 -> readFileData();
+            case 2 -> new RandomDataGenerator();
+            case 3 -> new ConsoleDataReader(scanner);
+            default -> {
+                System.out.print(INVALID_INPUT_MESSAGE);
+                yield null;
+            }
+        };
+    }
+
+    private DataReader readFileData() {
         while (true) {
-            length = readInt("Укажите длину массива: ");
+            String path = readString("Введите путь к файлу (0 - назад): ");
+
+            if (path.equals("0")) {
+                return null;
+            } else if (path.isEmpty()) {
+                System.out.println("Путь к файлу не может быть пустым, попробуйте снова");
+            } else {
+                File file = new File(path);
+
+                if (!file.exists() || !file.isFile() || !file.canRead()) {
+                    System.out.println("Файл не найден или недоступен: " + path);
+                } else {
+                    return new FileDataReader(path);
+                }
+            }
+        }
+    }
+
+    private int readArrayLength() {
+        while (true) {
+            int length = readInt("Укажите длину массива: ");
+
             if (length <= 0) {
                 System.out.println("Длина массива должна быть положительной");
             } else if (length > 9999) {
                 System.out.println("Длина массива не может быть больше 9999");
-            } else break;
+            } else {
+                return length;
+            }
         }
-
-        return data.read(length);
     }
 
+
     private Comparator<Student> choiceSortingMethod() {
-        Comparator<Student> comparator;
         System.out.println("\n--- Способ сортировки ---");
         System.out.println("1. По номеру группы");
         System.out.println("2. По среднему баллу");
         System.out.println("3. По номеру зачетной книжки");
         System.out.println("4. Сортировка по всем полям");
-        System.out.println("0. Назад");
+        System.out.println(BACK_OPTION);
 
-        while (true) {
+        Comparator<Student> comparator = null;
+
+        while (comparator == null) {
             int userInput = readInt("Выберите поле сортировки: ");
-            switch (userInput) {
-                case 0 -> {
-                    return null;
-                }
+
+            comparator = switch (userInput) {
                 case 1 -> {
                     System.out.println("Сортировка по номеру группы");
-                    comparator = StudentComparator.byGroupNumber();
+                    yield StudentComparator.byGroupNumber();
                 }
                 case 2 -> {
                     System.out.println("Сортировка по среднему баллу");
-                    comparator = StudentComparator.byAverageGrade();
+                    yield StudentComparator.byAverageGrade();
                 }
                 case 3 -> {
                     System.out.println("Сортировка по номеру зачётной книжки");
-                    comparator = StudentComparator.byRecordBookNumber();
+                    yield StudentComparator.byRecordBookNumber();
                 }
                 case 4 -> {
                     System.out.println("Сортировка по всем полям");
-                    comparator = StudentComparator.naturalOrder();
+                    yield StudentComparator.naturalOrder();
                 }
+                case 0 -> null;
                 default -> {
-                    System.out.println("Некорректный ввод, попробуйте снова");
-                    continue;
+                    System.out.println(INVALID_INPUT_MESSAGE);
+                    yield null;
                 }
+            };
+
+            if (userInput == 0) {
+                return null;
             }
-            break;
         }
 
-        while (true) {
-            int direction = readInt("Выберите направление сортировки (1 - по возрастанию, 2 - по убыванию): ");
-            if (direction == 2) {
-                comparator = comparator.reversed();
-                break;
-            } else if (direction == 1) break;
-            else System.out.println("Некорректный ввод, попробуйте снова");
+        int direction = 0;
+
+        while (direction != 1 && direction != 2) {
+            direction = readInt(
+                    "Выберите направление сортировки (1 - по возрастанию, 2 - по убыванию): "
+            );
+
+            if (direction != 1 && direction != 2) {
+                System.out.println(INVALID_INPUT_MESSAGE);
+            }
         }
 
-        return comparator;
+        return direction == 2 ? comparator.reversed() : comparator;
     }
 
     private SortStrategy choiceStrategy() {
@@ -206,30 +273,37 @@ public class ConsoleUi {
         System.out.println("6. Вставками (только чётные)");
         System.out.println("7. Выбором (только чётные)");
         System.out.println("8. QuickSort (только чётные)");
-        System.out.println("0. Назад");
+        System.out.println(BACK_OPTION);
 
         while (true) {
             int inputUser = readInt("Выберите стратегию сортировки: ");
-            return switch (inputUser) {
+
+            SortStrategy strategy = switch (inputUser) {
                 case 0 -> null;
                 case 1 -> new BubbleSortStrategy();
                 case 2 -> new InsertionSortStrategy();
                 case 3 -> new SelectionSortStrategy();
                 case 4 -> new QuickSortStrategy();
-                case 5 -> new EvenOnlySortStrategy(new BubbleSortStrategy(), Student::getGroupNumber);
-                case 6 -> new EvenOnlySortStrategy(new InsertionSortStrategy(), Student::getGroupNumber);
-                case 7 -> new EvenOnlySortStrategy(new SelectionSortStrategy(), Student::getGroupNumber);
-                case 8 -> new EvenOnlySortStrategy(new QuickSortStrategy(), Student::getGroupNumber);
-                default -> {
-                    System.out.println("Некорректный ввод. Попробуйте снова");
-                    yield null;
-                }
+                case 5 -> new EvenOnlySortStrategy(
+                        new BubbleSortStrategy(), Student::getGroupNumber);
+                case 6 -> new EvenOnlySortStrategy(
+                        new InsertionSortStrategy(), Student::getGroupNumber);
+                case 7 -> new EvenOnlySortStrategy(
+                        new SelectionSortStrategy(), Student::getGroupNumber);
+                case 8 -> new EvenOnlySortStrategy(
+                        new QuickSortStrategy(), Student::getGroupNumber);
+                default -> null;
             };
+
+            if (inputUser >= 0 && inputUser <= 8) {
+                return strategy;
+            }
+
+            System.out.println(INVALID_INPUT_MESSAGE);
         }
     }
 
     private int readInt(String message) {
-        int result = 0;
 
         System.out.print(message);
 

@@ -29,14 +29,8 @@ public class FileDataReader implements DataReader {
                 lineNumber++;
                 line = line.trim();
 
-                if(line.isEmpty()) continue;
-
-                try {
-                    Student student = parseline(line);
-                    StudentValidator.validate(student);
-                    students.add(student);
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Строка " + lineNumber + " пропущена: " + e.getMessage());
+                if (!line.isEmpty()) {
+                    processLine(line, lineNumber, students);
                 }
             }
         } catch (IOException e) {
@@ -44,6 +38,16 @@ public class FileDataReader implements DataReader {
         }
 
         return students.toArray(new Student[0]);
+    }
+
+    private void processLine(String line, int lineNumber, List<Student> students) {
+        try {
+            Student student = parseline(line);
+            StudentValidator.validate(student);
+            students.add(student);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Строка " + lineNumber + " пропущена: " + e.getMessage());
+        }
     }
 
     private Student parseline(String line) {

@@ -81,13 +81,11 @@ public class ConsoleDataReaderTest {
     @Test
     void shouldAskAgainWhenGroupNumberIsInvalid() {
         String input = """
-            0
-            4.5
-            0012
-            101
-            4.5
-            0012
-            """;
+        0
+        101
+        4.5
+        0012
+        """;
 
         Student[] students = readStudents(input, 1);
 
@@ -98,34 +96,29 @@ public class ConsoleDataReaderTest {
     @Test
     void shouldAskAgainWhenAverageGradeIsInvalid() {
         String input = """
-            101
-            6.0
-            0012
-            102
-            4.5
-            0013
-            """;
+        101
+        6.0
+        4.5
+        0012
+        """;
 
         Student[] students = readStudents(input, 1);
 
-        assertStudent(students[0], 102, 4.5, "0013");
-
+        assertStudent(students[0], 101, 4.5, "0012");
     }
 
     @Test
     void shouldAskAgainWhenRecordBookIsInvalid() {
         String input = """
-            101
-            4.5
-            123
-            102
-            3.8
-            0013
-            """;
+        101
+        4.5
+        123
+        0013
+        """;
 
         Student[] students = readStudents(input, 1);
 
-        assertStudent(students[0], 102, 3.8, "0013");
+        assertStudent(students[0], 101, 4.5, "0013");
     }
 
     @Test

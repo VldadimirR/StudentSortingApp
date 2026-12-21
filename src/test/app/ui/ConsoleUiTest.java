@@ -36,7 +36,7 @@ class ConsoleUiTest {
 
     @Test
     void shouldAskAgainWhenArrayLengthIsNotPositive() {
-        String output = runConsole("1\n2\n0\n3\n0\n0\n");
+        String output = runConsole("1\n2\n0\n3\n0\n0\n0\n");
 
         assertTrue(output.contains("Длина массива должна быть положительной"));
     }
@@ -51,14 +51,14 @@ class ConsoleUiTest {
 
     @Test
     void shouldAllowSelectingGroupNumberSorting() {
-        String output = runConsole("1\n2\n2\n1\n1\n0\n0\n");
+        String output = runConsole("1\n2\n2\n1\n1\n1\n0\n0\n");
 
         assertTrue(output.contains("--- Способ сортировки ---"));
     }
 
     @Test
     void shouldAllowSelectingAverageGradeSorting() {
-        String output = runConsole("1\n2\n2\n2\n1\n0\n0\n");
+        String output = runConsole("1\n2\n2\n1\n2\n1\n0\n0\n");
 
         assertTrue(output.contains("--- Способ сортировки ---"));
     }
@@ -66,14 +66,14 @@ class ConsoleUiTest {
 
     @Test
     void shouldAllowSelectingRecordBookSorting() {
-        String output = runConsole("1\n2\n2\n3\n1\n0\n0\n");
+        String output = runConsole("1\n2\n2\n1\n3\n1\n0\n0\n");
 
         assertTrue(output.contains("--- Способ сортировки ---"));
     }
 
     @Test
     void shouldAllowSelectingDescendingOrder() {
-        String output = runConsole("1\n2\n2\n1\n2\n1\n0\n0\n");
+        String output = runConsole("1\n2\n2\n1\n1\n2\n0\n0\n");
 
         assertTrue(output.contains("Сортировка по номеру группы"));
         assertTrue(output.contains("--- Стратегия сортировки ---"));
